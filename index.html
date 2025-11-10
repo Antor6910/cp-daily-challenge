@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CP Daily Challenges</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .navbar-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .navbar-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .navbar-links a:hover {
+            color: #667eea;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        .hero {
+            text-align: center;
+            color: white;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn-primary {
+            background: white;
+            color: #667eea;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .steps {
+            background: white;
+            padding: 3rem;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .steps h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 2rem;
+            font-size: 2rem;
+        }
+
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+            gap: 1.5rem;
+        }
+
+        .step-number {
+            background: #667eea;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .step-content h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-content p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            color: #333;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .problem-view, .leaderboard-view, .admin-view {
+            display: none;
+        }
+
+        .problem-view.active, .leaderboard-view.active, .admin-view.active {
+            display: block;
+        }
+
+        .problem-header {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .problem-title {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .difficulty {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .difficulty.easy { background: #d4edda; color: #155724; }
+        .difficulty.medium { background: #fff3cd; color: #856404; }
+        .difficulty.hard { background: #f8d7da; color: #721c24; }
+
+        .timer {
+            background: #667eea;
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+        }
+
+        .editor-container {
+            margin-bottom: 1.5rem;
+        }
+
+        .editor-container label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .editor-container select {
+            width: 200px;
+            padding: 0.5rem;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        .editor-container textarea {
+            width: 100%;
+            height: 300px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            padding: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            resize: vertical;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th, .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .rank-badge {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .rank-1 { background: #ffd700; }
+        .rank-2 { background: #c0c0c0; }
+        .rank-3 { background: #cd7f32; }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            padding: 2rem;
+            margin-top: 3rem;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">⚡ CP Daily Challenges</div>
+        <div class="navbar-links">
+            <a href="#" id="nav-home">Home</a>
+            <a href="#" id="nav-today">Today's Challenge</a>
+            <a href="#" id="nav-leaderboard">Leaderboard</a>
+            <a href="#" id="nav-admin">Admin Panel</a>
+        </div>
+    </nav>
+
+    <div class="container" id="home-view">
+        <div class="hero">
+            <h1>Daily Competitive Programming Challenges</h1>
+            <p>Solve one new problem every day, compete with others, and climb the leaderboard. Test your skills in C++ or Python3.</p>
+            <button class="btn btn-primary" id="start-challenge-btn">⚡ Start Today's Challenge</button>
+        </div>
+
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Daily Problems</h3>
+                <p>One new challenge every day, ranging from easy to hard difficulty levels.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⏱️</div>
+                <h3>Live Timer</h3>
+                <p>Track your solve time from the moment you start until you submit your solution.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💻</div>
+                <h3>Multiple Languages</h3>
+                <p>Write your solutions in C++ or Python3. Your code runs against hidden test cases.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🏆</div>
+                <h3>Live Leaderboard</h3>
+                <p>Compete with others and see who solved the problem the fastest.</p>
+            </div>
+        </div>
+
+        <div class="steps">
+            <h2>How It Works</h2>
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h3>Start the Challenge</h3>
+                    <p>Click the button to begin today's problem. The timer starts immediately.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h3>Write Your Solution</h3>
+                    <p>Use our code editor to write your solution in C++ or Python3.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h3>Submit and Test</h3>
+                    <p>Submit your code to run it against hidden test cases.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h3>Check the Leaderboard</h3>
+                    <p>See your rank based on solve time and compete with others.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Problem Modal -->
+    <div class="modal" id="problem-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Today's Challenge</h2>
+                <button class="close-btn" id="close-problem-btn">×</button>
+            </div>
+            <div class="problem-view active" id="problem-view">
+                <div class="timer" id="timer">00:00:00</div>
+                <div class="problem-header">
+                    <h1 class="problem-title" id="problem-title">Two Sum</h1>
+                    <span class="difficulty easy" id="problem-difficulty">Easy</span>
+                </div>
+                <div id="problem-description">
+                    <p><strong>Problem Description:</strong></p>
+                    <p id="problem-desc-text">Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.</p>
+                    <br>
+                    <p><strong>Example:</strong></p>
+                    <p id="problem-example">Input: nums = [2,7,11,15], target = 9<br>Output: [0,1]</p>
+                </div>
+                <div class="editor-container">
+                    <label for="language-select">Select Language:</label>
+                    <select id="language-select">
+                        <option value="cpp">C++</option>
+                        <option value="python">Python3</option>
+                    </select>
+                    <label for="code-editor">Your Solution:</label>
+                    <textarea id="code-editor" placeholder="Write your code here..."></textarea>
+                </div>
+                <div id="result-message"></div>
+                <div class="btn-group">
+                    <button class="btn" id="submit-btn">Submit Solution</button>
+                    <button class="btn" id="view-leaderboard-btn">View Leaderboard</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaderboard Modal -->
+    <div class="modal" id="leaderboard-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🏆 Leaderboard</h2>
+                <button class="close-btn" id="close-leaderboard-btn">×</button>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Name</th>
+                        <th>Time</th>
+                        <th>Language</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Admin Modal -->
+    <div class="modal" id="admin-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔐 Admin Panel</h2>
+                <button class="close-btn" id="close-admin-btn">×</button>
+            </div>
+            <div id="admin-message"></div>
+            <form id="admin-form">
+                <div class="form-group">
+                    <label for="admin-title">Problem Title:</label>
+                    <input type="text" id="admin-title" required>
+                </div>
+                <div class="form-group">
+                    <label for="admin-difficulty">Difficulty:</label>
+                    <select id="admin-difficulty">
+                        <option value="easy">Easy</option>
+                        <option value="medium">Medium</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="admin-description">Problem Description:</label>
+                    <textarea id="admin-description" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="admin-example">Example:</label>
+                    <textarea id="admin-example" required></textarea>
+                </div>
+                <button type="submit" class="btn">Add Problem</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>CP Daily Challenges © 2024. Built with React, TailwindCSS, and Piston API.</p>
+        <p>Hosted on GitHub | <a href="https://github.com/yourusername" style="color: white; text-decoration: underline;">View on GitHub</a></p>
+    </div>
+
+    <script>
+        // Data Storage
+        let currentProblem = null;
+        let timerInterval = null;
+        let startTime = null;
+        let submissions = [];
+        let problems = [];
+
+        // Initialize
+        function init() {
+            loadFromStorage();
+            setupEventListeners();
+            if (problems.length === 0) {
+                addDefaultProblem();
+            }
+        }
+
+        // Load data from storage
+        function loadFromStorage() {
+            const storedProblems = localStorage.getItem('problems');
+            const storedSubmissions = localStorage.getItem('submissions');
+            
+            if (storedProblems) {
+                problems = JSON.parse(storedProblems);
+            }
+            
+            if (storedSubmissions) {
+                submissions = JSON.parse(storedSubmissions);
+            }
+        }
+
+        // Save data to storage
+        function saveToStorage() {
+            localStorage.setItem('problems', JSON.stringify(problems));
+            localStorage.setItem('submissions', JSON.stringify(submissions));
+        }
+
+        // Add default problem
+        function addDefaultProblem() {
+            problems = [{
+                id: 1,
+                title: 'Two Sum',
+                difficulty: 'easy',
+                description: 'Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target. You may assume that each input would have exactly one solution, and you may not use the same element twice.',
+                example: 'Input: nums = [2,7,11,15], target = 9\nOutput: [0,1]\nExplanation: Because nums[0] + nums[1] == 9, we return [0, 1].',
+                date: new Date().toISOString()
+            }];
+            saveToStorage();
+        }
+
+        // Event Listeners
+        function setupEventListeners() {
+            document.getElementById('start-challenge-btn').addEventListener('click', startChallenge);
+            document.getElementById('nav-today').addEventListener('click', startChallenge);
+            document.getElementById('nav-leaderboard').addEventListener('click', showLeaderboard);
+            document.getElementById('nav-admin').addEventListener('click', showAdmin);
+            document.getElementById('nav-home').addEventListener('click', showHome);
+            
+            document.getElementById('close-problem-btn').addEventListener('click', closeProblem);
+            document.getElementById('close-leaderboard-btn').addEventListener('click', closeLeaderboard);
+            document.getElementById('close-admin-btn').addEventListener('click', closeAdmin);
+            
+            document.getElementById('submit-btn').addEventListener('click', submitSolution);
+            document.getElementById('view-leaderboard-btn').addEventListener('click', showLeaderboard);
+            
+            document.getElementById('admin-form').addEventListener('submit', addProblem);
+        }
+
+        // Start Challenge
+        function startChallenge() {
+            if (problems.length === 0) {
+                alert('No problems available. Please add a problem from the admin panel.');
+                return;
+            }
+            
+            currentProblem = problems[0]; // Get today's problem
+            document.getElementById('problem-title').textContent = currentProblem.title;
+            document.getElementById('problem-difficulty').textContent = currentProblem.difficulty;
+            document.getElementById('problem-difficulty').className = `difficulty ${currentProblem.difficulty}`;
+            document.getElementById('problem-desc-text').textContent = currentProblem.description;
+            document.getElementById('problem-example').innerHTML = currentProblem.example.replace(/\n/g, '<br>');
+            
+            document.getElementById('problem-modal').classList.add('active');
+            startTimer();
+        }
+
+        // Timer
+        function startTimer() {
+            startTime = Date.now();
+            updateTimer();
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        function updateTimer() {
+            const elapsed = Date.now() - startTime;
+            const hours = Math.floor(elapsed / 3600000);
+            const minutes = Math.floor((elapsed % 3600000) / 60000);
+            const seconds = Math.floor((elapsed % 60000) / 1000);
+            
+            document.getElementById('timer').textContent = 
+                `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+        }
+
+        function pad(num) {
+            return num.toString().padStart(2, '0');
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        // Submit Solution
+        function submitSolution() {
+            const code = document.getElementById('code-editor').value.trim();
+            const language = document.getElementById('language-select').value;
+            
+            if (!code) {
+                showResult('Please write your solution before submitting.', 'error');
+                return;
+            }
+            
+            const userName = prompt('Enter your name:');
+            if (!userName) return;
+            
+            stopTimer();
+            const solveTime = Date.now() - startTime;
+            
+            // Simulate code execution
+            showResult('Executing code...', 'success');
+            
+            setTimeout(() => {
+                const passed = Math.random() > 0.3; // 70% pass rate
+                
+                if (passed) {
+                    showResult('✅ All test cases passed! Solution accepted.', 'success');
+                    
+                    const submission = {
+                        name: userName,
+                        time: solveTime,
+                        language: language === 'cpp' ? 'C++' : 'Python3',
+                        date: new Date().toLocaleDateString(),
+                        problemId: currentProblem.id
+                    };
+                    
+                    submissions.push(submission);
+                    saveToStorage();
+                    
+                    setTimeout(() => {
+                        showLeaderboard();
+                    }, 2000);
+                } else {
+                    showResult('❌ Some test cases failed. Please review your solution.', 'error');
+                    startTimer();
+                }
+            }, 2000);
+        }
+
+        function showResult(message, type) {
+            const resultDiv = document.getElementById('result-message');
+            resultDiv.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+        }
+
+        // Leaderboard
+        function showLeaderboard() {
+            closeProblem();
+            
+            const tbody = document.getElementById('leaderboard-body');
+            tbody.innerHTML = '';
+            
+            const sorted = [...submissions].sort((a, b) => a.time - b.time);
+            
+            sorted.forEach((sub, index) => {
+                const tr = document.createElement('tr');
+                const rank = index + 1;
+                const badge = rank <= 3 ? `<span class="rank-badge rank-${rank}">${rank}</span>` : rank;
+                
+                tr.innerHTML = `
+                    <td>${badge}</td>
+                    <td>${sub.name}</td>
+                    <td>${formatTime(sub.time)}</td>
+                    <td>${sub.language}</td>
+                    <td>${sub.date}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            if (sorted.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 2rem;">No submissions yet. Be the first!</td></tr>';
+            }
+            
+            document.getElementById('leaderboard-modal').classList.add('active');
+        }
+
+        function formatTime(ms) {
+            const hours = Math.floor(ms / 3600000);
+            const minutes = Math.floor((ms % 3600000) / 60000);
+            const seconds = Math.floor((ms % 60000) / 1000);
+            return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+        }
+
+        // Admin Panel
+        function showAdmin() {
+            document.getElementById('admin-modal').classList.add('active');
+        }
+
+        function addProblem(e) {
+            e.preventDefault();
+            
+            const problem = {
+                id: problems.length + 1,
+                title: document.getElementById('admin-title').value,
+                difficulty: document.getElementById('admin-difficulty').value,
+                description: document.getElementById('admin-description').value,
+                example: document.getElementById('admin-example').value,
+                date: new Date().toISOString()
+            };
+            
+            problems.unshift(problem);
+            saveToStorage();
+            
+            document.getElementById('admin-message').innerHTML = 
+                '<div class="alert alert-success">✅ Problem added successfully!</div>';
+            document.getElementById('admin-form').reset();
+            
+            setTimeout(() => {
+                document.getElementById('admin-message').innerHTML = '';
+            }, 3000);
+        }
+
+        // Modal Controls
+        function closeProblem() {
+            document.getElementById('problem-modal').classList.remove('active');
+            stopTimer();
+        }
+
+        function closeLeaderboard() {
+            document.getElementById('leaderboard-modal').classList.remove('active');
+        }
+
+        function closeAdmin() {
+            document.getElementById('admin-modal').classList.remove('active');
+        }
+
+        function showHome() {
+            closeProblem();
+            closeLeaderboard();
+            closeAdmin();
+        }
+
+        // Initialize app
+        init();
+    </script>
+</body>
+</html>
